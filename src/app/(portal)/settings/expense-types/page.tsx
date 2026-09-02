@@ -88,6 +88,7 @@ export default function ExpenseTypesPage() {
       }
 
       cacheInvalidate(`expense-types:${currentFamilyId}`);
+      cacheInvalidate(`settings-types:${currentFamilyId}`);
       showToast("Expense types updated.", "success");
     } catch (error) {
       console.error("Error saving expense types:", error);

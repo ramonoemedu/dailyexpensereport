@@ -9,13 +9,12 @@ import { sendTelegramNotification, formatExpenseMessage } from "@/utils/telegram
 import { invalidateFamilyCache } from "@/services/charts.services";
 import { cacheRead, cacheWrite, cacheInvalidate } from "@/utils/clientCache";
 
-// Module-level cache for dropdown/settings
+// Dropdown/settings cache TTL (stored in the shared clientCache so that
+// cacheInvalidate('expense-types:<familyId>') from the settings page also busts it)
 type SettingsCacheEntry = {
-  ts: number;
   incomeCategories: string[];
   expenseCategories: string[];
 };
-const settingsCache = new Map<string, SettingsCacheEntry>();
 const SETTINGS_CACHE_TTL_MS = 30 * 60_000;
 
 export function useExpenseData(options?: {
@@ -438,8 +437,9 @@ export function useExpenseData(options?: {
   useEffect(() => {
     if (authLoading || !currentFamilyId) return;
 
-    const cached = settingsCache.get(currentFamilyId);
-    if (cached && Date.now() - cached.ts < SETTINGS_CACHE_TTL_MS) {
+    const settingsCacheKey = `settings-types:${currentFamilyId}`;
+    const cached = cacheRead<SettingsCacheEntry>(settingsCacheKey, SETTINGS_CACHE_TTL_MS);
+    if (cached) {
       setDropdownOptions(prev => ({
         ...prev,
         "incomeCategories": cached.incomeCategories,
@@ -476,7 +476,7 @@ export function useExpenseData(options?: {
         const incomeCategories = toStringList(incomeTypes);
         const expenseCategories = toStringList(expenseTypes);
 
-        settingsCache.set(currentFamilyId!, { ts: Date.now(), incomeCategories, expenseCategories });
+        cacheWrite(settingsCacheKey, { incomeCategories, expenseCategories });
         setDropdownOptions(prev => ({
           ...prev,
           "incomeCategories": incomeCategories,
