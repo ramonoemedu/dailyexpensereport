@@ -22,6 +22,9 @@ import { ConfirmationDialog } from "@/components/NextAdmin/ui/ConfirmationDialog
 import { useConfirm } from "@/hooks/NextAdmin/useConfirm";
 import { useParams } from "next/navigation";
 import { getBankName } from "@/utils/bankConstants";
+import { useAuthContext } from "@/components/AuthProvider";
+import { invalidateFamilyCache } from "@/services/charts.services";
+import { StatementImportModal } from "@/components/StatementImport/StatementImportModal";
 
 export default function DailyExpenseBankPage() {
   const params = useParams();
@@ -66,6 +69,9 @@ export default function DailyExpenseBankPage() {
   const { showToast } = useToast();
   const { confirm, isOpen: isConfirmOpen, options: confirmOptions, handleConfirm, handleCancel } = useConfirm();
 
+  const { currentFamilyId } = useAuthContext();
+  const [importOpen, setImportOpen] = useState(false);
+
   const [form, setForm] = useState<Record<string, string>>(initialForm);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -81,6 +87,14 @@ export default function DailyExpenseBankPage() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+
+  const handleImported = (importedYear: number, importedMonth: number) => {
+    if (currentFamilyId) invalidateFamilyCache(currentFamilyId);
+    setMonth(importedMonth);
+    setYear(importedYear);
+    setPage(1);
+    fetchRows(1, { searchText: debouncedSearch, date, typeFilter, month: importedMonth, year: importedYear, statusFilter });
+  };
 
   const openDetailDialog = (row: any) => {
     if (!row || !row.id) return;
@@ -268,6 +282,17 @@ export default function DailyExpenseBankPage() {
         onConfirm={handleConfirm}
         onCancel={handleCancel}
       />
+      {importOpen && (
+        <StatementImportModal
+          familyId={currentFamilyId}
+          bankId={bankId}
+          bankName={bankName}
+          initialYear={year}
+          initialMonth={month}
+          onClose={() => setImportOpen(false)}
+          onImported={handleImported}
+        />
+      )}
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -280,6 +305,14 @@ export default function DailyExpenseBankPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {bankId === "chip-mong" && (
+              <button
+                onClick={() => setImportOpen(true)}
+                className="inline-flex items-center justify-center rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary transition-all hover:bg-primary/5"
+              >
+                Import Statement
+              </button>
+            )}
             <button
               onClick={openAddDialog}
               className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-all hover:bg-opacity-90 shadow-md"
