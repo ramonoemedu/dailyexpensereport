@@ -55,6 +55,11 @@ export async function PATCH(
     const prisma = getPrisma();
 
     const old = await prisma.expense.findUnique({ where: { id: expenseId } });
+    if (!old || old.familyId !== familyId) {
+      return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+    }
+    // Pages send field names with "_" in place of spaces.
+    const paymentMethod = data['Payment Method'] ?? data['Payment_Method'];
 
     await prisma.expense.update({
       where: { id: expenseId },
@@ -65,7 +70,7 @@ export async function PATCH(
         ...(data.Type !== undefined && { type: String(data.Type) }),
         ...(data.Description !== undefined && { description: String(data.Description) }),
         ...(data.Category !== undefined && { category: String(data.Category) }),
-        ...(data['Payment Method'] !== undefined && { paymentMethod: String(data['Payment Method']) }),
+        ...(paymentMethod !== undefined && { paymentMethod: String(paymentMethod) }),
         ...(data.status !== undefined && { status: String(data.status) }),
         updatedAt: new Date(),
       },
@@ -77,7 +82,7 @@ export async function PATCH(
       if (!isNaN(d.getTime())) monthKeys.add(`${d.getFullYear()}:${d.getMonth()}`);
     };
     const newDate = String(data.Date || '');
-    const oldDate = old?.date || '';
+    const oldDate = old.date || '';
     if (newDate) addMonth(newDate);
     if (oldDate && oldDate !== newDate) addMonth(oldDate);
 

@@ -513,7 +513,6 @@ const ExpenseDataFormPage: React.FC<Props> = ({
                       />
                       <label htmlFor="telegram-checkbox" className="select-none text-sm font-medium text-dark dark:text-white cursor-pointer flex items-center gap-2">
                         <span>Send notification to Telegram</span>
-                        <span className="text-xs text-dark-5 bg-gray-200 dark:bg-dark-3 px-1.5 py-0.5 rounded">Bot Connected</span>
                       </label>
                     </div>
                   )}

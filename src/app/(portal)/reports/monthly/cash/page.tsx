@@ -1,5 +1,6 @@
 'use client';
 
+import { getYearOptions } from "@/utils/yearOptions";
 import React, { useState, useEffect, useMemo } from "react";
 import dayjs from "dayjs";
 import { getClearPortStats } from "@/services/charts.services";
@@ -43,7 +44,7 @@ export default function MonthlyReportCashPage() {
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ], []);
-  const years = [2024, 2025, 2026];
+  const years = getYearOptions();
 
   useEffect(() => {
     async function loadReport() {

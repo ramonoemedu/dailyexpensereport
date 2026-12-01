@@ -5,7 +5,7 @@ import { useAuthContext } from "@/components/AuthProvider";
 import dayjs from "dayjs";
 
 import { PAGE_SIZE } from "@/utils/KeySanitizer";
-import { sendTelegramNotification, formatExpenseMessage } from "@/utils/telegramService";
+import { notifyTelegram } from "@/utils/telegramService";
 import { invalidateFamilyCache } from "@/services/charts.services";
 import { cacheRead, cacheWrite, cacheInvalidate } from "@/utils/clientCache";
 
@@ -490,6 +490,10 @@ export function useExpenseData(options?: {
     fetchSettings();
   }, [authLoading, currentFamilyId]);
 
+  // Server-paginated pages keep their rows and totals apart from the client-side ones.
+  const currentRows = useServerPagination ? serverRows : allRows;
+  const notifyStats = useServerPagination ? serverStats : stats;
+
   const saveEntry = async (id: string | null, data: Record<string, any>, sendNotification: boolean = true) => {
     setSaving(true);
     try {
@@ -522,8 +526,7 @@ export function useExpenseData(options?: {
       invalidateFamilyCache(familyId);
 
       if (sendNotification) {
-        const message = formatExpenseMessage(id ? 'Updated' : 'Created', data, stats);
-        await sendTelegramNotification(message);
+        notifyTelegram(familyId, id ? 'Updated' : 'Created', data, notifyStats);
       }
 
       if (useServerPagination) {
@@ -534,9 +537,8 @@ export function useExpenseData(options?: {
       return true;
     } catch (err: any) {
       console.error("Error saving entry:", err);
-      if (sendNotification) {
-        const errorMessage = formatExpenseMessage('Error', data, stats, err.message);
-        await sendTelegramNotification(errorMessage, true);
+      if (sendNotification && familyId) {
+        notifyTelegram(familyId, 'Error', data, notifyStats, err.message);
       }
       return false;
     } finally {
@@ -548,7 +550,7 @@ export function useExpenseData(options?: {
     try {
       if (!familyId) throw new Error("No familyId set");
       // Find record from local state for notification
-      const recordData = allRows.find(r => r.id === id) || null;
+      const recordData = currentRows.find(r => r.id === id) || null;
 
       const headers = await getAuthHeaders();
       const res = await fetch(`/api/families/${familyId}/expenses/${id}`, {
@@ -562,8 +564,7 @@ export function useExpenseData(options?: {
       invalidateFamilyCache(familyId);
 
       if (sendNotification && recordData) {
-        const message = formatExpenseMessage('Deactivated', recordData, stats);
-        await sendTelegramNotification(message);
+        notifyTelegram(familyId, 'Deactivated', recordData, notifyStats);
       }
 
       if (useServerPagination) {
@@ -582,7 +583,7 @@ export function useExpenseData(options?: {
     try {
       if (!familyId) throw new Error("No familyId set");
       // Find record from local state for notification
-      const recordData = allRows.find(r => r.id === id) || null;
+      const recordData = currentRows.find(r => r.id === id) || null;
 
       const headers = await getAuthHeaders();
       const res = await fetch(`/api/families/${familyId}/expenses/${id}`, {
@@ -596,8 +597,7 @@ export function useExpenseData(options?: {
       invalidateFamilyCache(familyId);
 
       if (sendNotification && recordData) {
-        const message = formatExpenseMessage('Activated', recordData, stats);
-        await sendTelegramNotification(message);
+        notifyTelegram(familyId, 'Activated', recordData, notifyStats);
       }
 
       if (useServerPagination) {

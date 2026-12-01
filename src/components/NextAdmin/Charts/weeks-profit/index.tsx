@@ -1,5 +1,6 @@
 "use client";
 
+import { getYearOptions } from "@/utils/yearOptions";
 import { cn } from "@/lib/NextAdmin/utils";
 import { getWeeksProfitData } from "@/services/charts.services";
 import { WeeksProfitChart } from "./chart";
@@ -61,7 +62,7 @@ export function WeeksProfit({ className, month: propMonth, year: propYear, prelo
   }
 
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const years = [2024, 2025, 2026];
+  const years = getYearOptions();
 
   return (
     <div

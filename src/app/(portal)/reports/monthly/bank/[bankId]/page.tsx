@@ -1,5 +1,6 @@
 'use client';
 
+import { getYearOptions } from "@/utils/yearOptions";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import dayjs from "dayjs";
 import { getBankReportData, hasBankReportCache, onBankReportUpdate, rebuildBankReportData } from "@/services/charts.services";
@@ -59,7 +60,7 @@ export default function MonthlyReportPage() {
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ], []);
-  const years = [2024, 2025, 2026];
+  const years = getYearOptions();
 
   const { currentFamilyId } = useAuthContext();
 

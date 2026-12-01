@@ -1,5 +1,6 @@
 'use client';
 
+import { getYearOptions } from "@/utils/yearOptions";
 import React, { useEffect, useState, useMemo } from 'react';
 import { OverviewCard } from "@/components/NextAdmin/Dashboard/overview-cards/card";
 import {
@@ -58,7 +59,7 @@ export default function DashboardPage() {
     "July", "August", "September", "October", "November", "December"
   ], []);
 
-  const years = [2024, 2025, 2026];
+  const years = getYearOptions();
 
   if (!authLoading && !currentFamilyId) {
     return (

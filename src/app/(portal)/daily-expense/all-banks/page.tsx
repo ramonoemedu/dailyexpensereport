@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import ExpenseDataFormPage from "@/components/ExpenseDataForm/ExpenseDataFormPage";
 import ExpenseDetail from "@/components/ExpenseDataForm/ExpenseDetail";
 import dayjs from "dayjs";
+import { parseAmountInput } from "@/utils/amountInput";
+import { getYearOptions } from "@/utils/yearOptions";
 import Pagination from "@mui/material/Pagination";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -151,9 +153,7 @@ export default function DailyExpenseAllBanksPage() {
       return;
     }
 
-    // Replace comma with dot and parse
-    const normalizedAmount = amountStr.replace(/,/g, ".");
-    const amount = parseFloat(normalizedAmount);
+    const amount = parseAmountInput(amountStr);
 
     if (isNaN(amount)) {
       showToast("Amount must be a valid number.", "error");
@@ -349,7 +349,7 @@ export default function DailyExpenseAllBanksPage() {
               onChange={(e) => setYear(parseInt(e.target.value))}
               className="w-full rounded-lg border border-stroke bg-gray-2 py-2 px-4 text-sm font-medium text-dark outline-none focus:border-primary dark:border-dark-3 dark:bg-dark-2 dark:text-white"
             >
-              {[2024, 2025, 2026].map((y) => (
+              {getYearOptions(year).map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>

@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import dayjs from 'dayjs';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { getYearOptions } from '@/utils/yearOptions';
 import { cn } from '@/lib/NextAdmin/utils';
 
 type RowStatus = 'new' | 'duplicate' | 'check';
@@ -79,7 +80,7 @@ export function StatementImportModal({
   }, [rows]);
 
   const authHeader = () => ({ Authorization: `Bearer ${localStorage.getItem('authToken') || ''}` });
-  const years = Array.from(new Set([2024, 2025, 2026, new Date().getFullYear(), initialYear])).sort();
+  const years = getYearOptions(initialYear);
   const update = (i: number, patch: Partial<PreviewRow>) =>
     setRows((prev) => prev && prev.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 

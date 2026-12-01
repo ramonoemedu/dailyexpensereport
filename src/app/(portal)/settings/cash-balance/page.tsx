@@ -1,5 +1,6 @@
 'use client';
 
+import { getYearOptions } from "@/utils/yearOptions";
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
@@ -63,7 +64,7 @@ export default function CashStartingBalancePage() {
   });
 
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const years = [2024, 2025, 2026];
+  const years = getYearOptions();
   const { user, currentFamilyId, loading: authLoading } = useAuthContext();
 
   const getAuthHeaders = useCallback(async () => {
